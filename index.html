@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WordForge</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Lexend:wght@300;400;500;600;700&family=Open+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <!-- OpenDyslexic -->
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet">
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <div class="app-logo">
+        <i class="fas fa-pen-nib"></i>
+        <span class="app-name">WordForge</span>
+      </div>
+      <button id="sidebar-toggle" title="Collapse Sidebar"><i class="fas fa-bars"></i></button>
+    </div>
+
+    <div class="sidebar-search">
+      <i class="fas fa-search"></i>
+      <input type="text" id="search-input" placeholder="Search documents…" autocomplete="off">
+    </div>
+
+    <div class="sidebar-actions">
+      <button id="new-doc-btn" class="sb-action-btn primary-sb-btn">
+        <i class="fas fa-plus"></i><span>New Document</span>
+      </button>
+      <button id="new-folder-btn" class="sb-action-btn">
+        <i class="fas fa-folder-plus"></i><span>New Folder</span>
+      </button>
+    </div>
+
+    <div id="folder-tree"></div>
+
+    <div class="sidebar-footer">
+      <button id="theme-toggle-btn" class="footer-btn" title="Toggle Theme">
+        <i class="fas fa-moon"></i><span>Dark Mode</span>
+      </button>
+      <button id="settings-btn" class="footer-btn" title="Settings">
+        <i class="fas fa-cog"></i><span>Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ════════════════════════════ MAIN CONTENT ════════════════════════════ -->
+  <main id="main">
+
+    <!-- TOOLBAR -->
+    <div id="toolbar">
+      <div class="toolbar-row">
+
+        <!-- Undo / Redo -->
+        <div class="tb-group">
+          <button class="tb-btn" id="undo-btn" title="Undo (Ctrl+Z)"><i class="fas fa-undo"></i></button>
+          <button class="tb-btn" id="redo-btn" title="Redo (Ctrl+Y)"><i class="fas fa-redo"></i></button>
+        </div>
+        <div class="tb-sep"></div>
+
+        <!-- Style -->
+        <div class="tb-group">
+          <select id="heading-select" class="tb-select" title="Paragraph Style">
+            <option value="p">Normal</option>
+            <option value="h1">Heading 1</option>
+            <option value="h2">Heading 2</option>
+            <option value="h3">Heading 3</option>
+            <option value="h4">Heading 4</option>
+            <option value="pre">Code</option>
+            <option value="blockquote">Quote</option>
+          </select>
+        </div>
+        <div class="tb-sep"></div>
+
+        <!-- Font family -->
+        <div class="tb-group">
+          <select id="font-family-select" class="tb-select wide-select" title="Font Family">
+            <option value="">Default</option>
+            <option value="OpenDyslexic">OpenDyslexic ♿</option>
+            <option value="Atkinson Hyperlegible">Atkinson Hyperlegible ♿</option>
+            <option value="Lexend">Lexend ♿</option>
+            <option value="Comic Sans MS">Comic Sans MS ♿</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Courier New">Courier New</option>
+          </select>
+          <select id="font-size-select" class="tb-select size-select" title="Font Size">
+            <option value="12">12</option>
+            <option value="14">14</option>
+            <option value="16" selected>16</option>
+            <option value="18">18</option>
+            <option value="20">20</option>
+            <option value="24">24</option>
+            <option value="28">28</option>
+            <option value="32">32</option>
+            <option value="36">36</option>
+            <option value="48">48</option>
+          </select>
+        </div>
+        <div class="tb-sep"></div>
+
+        <!-- Text formatting -->
+        <div class="tb-group">
+          <button class="tb-btn" id="bold-btn" title="Bold (Ctrl+B)"><i class="fas fa-bold"></i></button>
+          <button class="tb-btn" id="italic-btn" title="Italic (Ctrl+I)"><i class="fas fa-italic"></i></button>
+          <button class="tb-btn" id="underline-btn" title="Underline (Ctrl+U)"><i class="fas fa-underline"></i></button>
+          <button class="tb-btn" id="strike-btn" title="Strikethrough"><i class="fas fa-strikethrough"></i></button>
+          <button class="tb-btn" id="sub-btn" title="Subscript"><i class="fas fa-subscript"></i></button>
+          <button class="tb-btn" id="sup-btn" title="Superscript"><i class="fas fa-superscript"></i></button>
+        </div>
+        <div class="tb-sep"></div>
+
+        <!-- Colors -->
+        <div class="tb-group">
+          <div class="color-wrap" title="Text Color">
+            <button class="tb-btn color-btn" id="text-color-btn">
+              <i class="fas fa-font"></i>
+              <span class="color-bar" id="text-color-bar" style="background:#000"></span>
+            </button>
+            <input type="color" id="text-color-input" value="#000000">
+          </div>
+          <div class="color-wrap" title="Highlight Color">
+            <button class="tb-btn color-btn" id="highlight-btn">
+              <i class="fas fa-highlighter"></i>
+              <span class="color-bar" id="highlight-bar" style="background:#ffff00"></span>
+            </button>
+            <input type="color" id="highlight-input" value="#ffff00">
+          </div>
+          <button class="tb-btn" id="clear-format-btn" title="Clear Formatting"><i class="fas fa-remove-format"></i></button>
+        </div>
+        <div class="tb-sep"></div>
+
+        <!-- Alignment -->
+        <div class="tb-group">
+          <button class="tb-btn active" id="align-left-btn" title="Align Left"><i class="fas fa-align-left"></i></button>
+          <button class="tb-btn" id="align-center-btn" title="Center"><i class="fas fa-align-center"></i></button>
+          <button class="tb-btn" id="align-right-btn" title="Align Right"><i class="fas fa-align-right"></i></button>
+          <button class="tb-btn" id="align-justify-btn" title="Justify"><i class="fas fa-align-justify"></i></button>
+        </div>
+        <div class="tb-sep"></div>
+
+        <!-- Lists & Indent -->
+        <div class="tb-group">
+          <button class="tb-btn" id="ul-btn" title="Bullet List"><i class="fas fa-list-ul"></i></button>
+          <button class="tb-btn" id="ol-btn" title="Numbered List"><i class="fas fa-list-ol"></i></button>
+          <button class="tb-btn" id="indent-btn" title="Indent"><i class="fas fa-indent"></i></button>
+          <button class="tb-btn" id="outdent-btn" title="Outdent"><i class="fas fa-outdent"></i></button>
+        </div>
+        <div class="tb-sep"></div>
+
+        <!-- Insert -->
+        <div class="tb-group">
+          <button class="tb-btn" id="insert-link-btn" title="Insert Link"><i class="fas fa-link"></i></button>
+          <button class="tb-btn" id="insert-hr-btn" title="Horizontal Rule"><i class="fas fa-minus"></i></button>
+          <button class="tb-btn" id="insert-table-btn" title="Insert Table"><i class="fas fa-table"></i></button>
+        </div>
+        <div class="tb-sep"></div>
+
+        <!-- Tools -->
+        <div class="tb-group">
+          <button class="tb-btn" id="grammar-btn" title="Grammar Check"><i class="fas fa-spell-check"></i></button>
+          <button class="tb-btn" id="wordcount-btn" title="Statistics"><i class="fas fa-chart-bar"></i></button>
+        </div>
+        <div class="tb-sep"></div>
+
+        <!-- Export -->
+        <div class="tb-group">
+          <div class="dropdown-wrap">
+            <button class="tb-btn export-main-btn" id="export-btn">
+              <i class="fas fa-download"></i> Export <i class="fas fa-chevron-down chev"></i>
+            </button>
+            <div class="dropdown-menu" id="export-menu">
+              <button class="dd-item" data-fmt="txt"><i class="fas fa-file-alt"></i> Plain Text (.txt)</button>
+              <button class="dd-item" data-fmt="pdf"><i class="fas fa-file-pdf"></i> PDF Document (.pdf)</button>
+              <button class="dd-item" data-fmt="doc"><i class="fas fa-file-word"></i> Word Document (.doc)</button>
+              <button class="dd-item" data-fmt="epub"><i class="fas fa-book"></i> eBook (.epub)</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end toolbar-row -->
+    </div><!-- end toolbar -->
+
+    <!-- EDITOR -->
+    <div id="editor-container">
+      <div id="editor-paper">
+        <div id="doc-title" contenteditable="true" data-placeholder="Untitled Document"></div>
+        <div id="editor" contenteditable="true" spellcheck="true" data-placeholder="Start writing…">
+          <p><br></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div id="status-bar">
+      <div class="status-left">
+        <span id="st-words">0 words</span>
+        <span class="st-dot">·</span>
+        <span id="st-chars">0 chars</span>
+        <span class="st-dot">·</span>
+        <span id="st-read">~0 min read</span>
+      </div>
+      <div class="status-right">
+        <span id="st-save" class="save-ok"><i class="fas fa-check-circle"></i> Saved</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════════════════════════ GRAMMAR PANEL ══════════════════════════ -->
+  <div id="grammar-panel" class="side-panel hidden">
+    <div class="panel-header">
+      <h3><i class="fas fa-spell-check"></i> Grammar Check</h3>
+      <button class="close-panel-btn" data-panel="grammar-panel"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="grammar-body"></div>
+  </div>
+
+  <!-- ════════════════════════ WORD COUNT PANEL ════════════════════════ -->
+  <div id="stats-panel" class="side-panel hidden">
+    <div class="panel-header">
+      <h3><i class="fas fa-chart-bar"></i> Statistics</h3>
+      <button class="close-panel-btn" data-panel="stats-panel"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="stats-body"></div>
+  </div>
+
+  <!-- ══════════════════════════ SETTINGS MODAL ═════════════════════════ -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2><i class="fas fa-cog"></i> Settings</h2>
+        <button class="close-modal-btn" data-modal="settings-modal"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+
+        <div class="setting-section">
+          <h3>Appearance</h3>
+          <div class="setting-row">
+            <label>Theme</label>
+            <div class="toggle-group" id="theme-toggle-group">
+              <button class="tgl-btn active" data-val="light">Light</button>
+              <button class="tgl-btn" data-val="dark">Dark</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <h3>Dyslexia-Friendly Options</h3>
+          <div class="setting-row">
+            <label>Default Font</label>
+            <select id="s-font" class="s-select">
+              <option value="">System Default</option>
+              <option value="OpenDyslexic">OpenDyslexic</option>
+              <option value="Atkinson Hyperlegible">Atkinson Hyperlegible</option>
+              <option value="Lexend">Lexend</option>
+              <option value="Comic Sans MS">Comic Sans MS</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label>Font Size <span id="s-font-size-val">16px</span></label>
+            <input type="range" id="s-font-size" min="12" max="32" value="16" step="1">
+          </div>
+          <div class="setting-row">
+            <label>Line Height <span id="s-line-height-val">1.6</span></label>
+            <input type="range" id="s-line-height" min="1.0" max="3.0" value="1.6" step="0.1">
+          </div>
+          <div class="setting-row">
+            <label>Letter Spacing <span id="s-letter-spacing-val">0px</span></label>
+            <input type="range" id="s-letter-spacing" min="0" max="6" value="0" step="0.5">
+          </div>
+          <div class="setting-row">
+            <label>Word Spacing <span id="s-word-spacing-val">0px</span></label>
+            <input type="range" id="s-word-spacing" min="0" max="12" value="0" step="1">
+          </div>
+          <div class="setting-row">
+            <label>Quick Preset</label>
+            <button id="dyslexic-preset-btn" class="preset-btn">Apply Dyslexia-Friendly Preset</button>
+          </div>
+        </div>
+
+        <div class="setting-section">
+          <h3>Editor</h3>
+          <div class="setting-row">
+            <label>Spell Check</label>
+            <label class="switch">
+              <input type="checkbox" id="s-spellcheck" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <label>Auto-Save</label>
+            <label class="switch">
+              <input type="checkbox" id="s-autosave" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-modal="settings-modal">Cancel</button>
+        <button class="btn-primary" id="save-settings-btn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════ LINK DIALOG ═══════════════════════════ -->
+  <div id="link-dialog" class="mini-dialog hidden">
+    <div class="mini-box">
+      <h4>Insert Link</h4>
+      <input type="text" id="link-text-input" class="mini-input" placeholder="Display text">
+      <input type="url" id="link-url-input" class="mini-input" placeholder="https://…">
+      <div class="mini-actions">
+        <button class="btn-secondary btn-sm close-modal-btn" data-modal="link-dialog">Cancel</button>
+        <button class="btn-primary btn-sm" id="link-confirm-btn">Insert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ RENAME DIALOG ══════════════════════════ -->
+  <div id="rename-dialog" class="mini-dialog hidden">
+    <div class="mini-box">
+      <h4 id="rename-dialog-title">Rename</h4>
+      <input type="text" id="rename-input" class="mini-input">
+      <div class="mini-actions">
+        <button class="btn-secondary btn-sm close-modal-btn" data-modal="rename-dialog">Cancel</button>
+        <button class="btn-primary btn-sm" id="rename-confirm-btn">Rename</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ TABLE DIALOG ═══════════════════════════ -->
+  <div id="table-dialog" class="mini-dialog hidden">
+    <div class="mini-box">
+      <h4>Insert Table</h4>
+      <div class="mini-row">
+        <label>Rows</label>
+        <input type="number" id="table-rows" class="mini-input-sm" value="3" min="1" max="20">
+      </div>
+      <div class="mini-row">
+        <label>Columns</label>
+        <input type="number" id="table-cols" class="mini-input-sm" value="3" min="1" max="10">
+      </div>
+      <div class="mini-actions">
+        <button class="btn-secondary btn-sm close-modal-btn" data-modal="table-dialog">Cancel</button>
+        <button class="btn-primary btn-sm" id="table-confirm-btn">Insert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ CONTEXT MENU ═══════════════════════════ -->
+  <div id="ctx-menu" class="ctx-menu hidden">
+    <button class="ctx-item" id="ctx-rename"><i class="fas fa-pencil-alt"></i> Rename</button>
+    <button class="ctx-item" id="ctx-duplicate"><i class="fas fa-copy"></i> Duplicate</button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-item danger" id="ctx-delete"><i class="fas fa-trash-alt"></i> Delete</button>
+  </div>
+
+</div><!-- #app -->
+
+<!-- ══════════════════════════ LIBRARIES ══════════════════════════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+<!-- App scripts (load order matters) -->
+<script src="js/app.js"></script>
+<script src="js/organization.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/spellcheck.js"></script>
+<script src="js/export.js"></script>
+
+<!-- Bootstrap -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialize core state
+  App.init();
+
+  // Wire slider labels in settings modal
+  Org.wireSliders();
+
+  // Initialize organization (sidebar, folder tree, doc switching)
+  Org.init();
+
+  // Initialize editor (toolbar, autosave, word count)
+  Editor.init();
+
+  // Apply persisted settings to the editor
+  App.renderSettings();
+});
+</script>
+</body>
+</html>
